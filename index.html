@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bosque Theremin · Tejido Neuronal y Raíces</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #020302;
+      color: #e8f1ec;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    #estado {
+      position: fixed;
+      top: 16px;
+      left: 18px;
+      z-index: 20;
+      font-size: 12px;
+      background: rgba(8, 13, 10, 0.84);
+      border: 1px solid rgba(145, 215, 175, 0.28);
+      padding: 7px 14px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+    }
+    #controles {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 20;
+      display: flex;
+      gap: 10px;
+    }
+    button {
+      background: rgba(15, 22, 18, 0.92);
+      color: #eef7f2;
+      border: 1px solid rgba(145, 215, 175, 0.35);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: rgba(170, 245, 205, 0.75);
+      background: rgba(25, 38, 31, 0.96);
+    }
+    button.activo {
+      background: rgba(24, 92, 65, 0.94);
+      border-color: #6ee7b7;
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+  <script type="module">
+    import { FaceLandmarker, HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+    window.initVisionModels = async function () {
+      try {
+        const vision = await FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        );
+
+        window.faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath:
+              "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+            delegate: "GPU"
+          },
+          runningMode: "VIDEO",
+          numFaces: 1
+        });
+
+        window.handLandmarker = await HandLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath:
+              "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+            delegate: "GPU"
+          },
+          runningMode: "VIDEO",
+          numHands: 2
+        });
+      } catch (e) {
+        window.faceLandmarker = null;
+        window.handLandmarker = null;
+      }
+    };
+  </script>
+</head>
+<body>
+  <div id="estado">Iniciando cámara y sensores...</div>
+  <div id="controles">
+    <button id="btn-audio" type="button">Activar Bosque (M)</button>
+    <button id="btn-fondo" type="button">Calibrar Fondo (B)</button>
+    <button id="btn-limpiar" type="button">Reiniciar Tejido (C)</button>
+  </div>
+  <script src="sketch.js"></script>
+</body>
+</html>
